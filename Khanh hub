@@ -1,0 +1,102 @@
+-- [[ KHANH HUB V6 - THIÊN NHIÊN MOBILE EDITION ]] --
+
+-- 1. TẢI THƯ VIỆN GIAO DIỆN
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
+local Window = Library.CreateLib("KHANH HUB - THIÊN NHIÊN V6", "DarkTheme")
+
+-- 2. TẠO NÚT TRÒN LƠ LỬNG CÓ ẢNH THIÊN NHIÊN
+local CoreGui = game:GetService("CoreGui")
+if CoreGui:FindFirstChild("KhanhHubGui") then CoreGui.KhanhHubGui:Destroy() end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "KhanhHubGui"
+ScreenGui.Parent = CoreGui
+
+local ToggleBtn = Instance.new("ImageButton")
+ToggleBtn.Name = "ToggleButton"
+ToggleBtn.Parent = ScreenGui
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.Position = UDim2.new(0.1, 0, 0.2, 0)
+ToggleBtn.Size = UDim2.new(0, 60, 0, 60)
+-- ẢNH THIÊN NHIÊN ĐẸP CHO NÚT TRÒN
+ToggleBtn.Image = "rbxassetid://6031289733" 
+ToggleBtn.Draggable = true
+ToggleBtn.Active = true
+
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0, 60)
+Corner.Parent = ToggleBtn
+
+local Stroke = Instance.new("UIStroke")
+Stroke.Color = Color3.fromRGB(144, 238, 144) -- Viền xanh lá nhạt
+Stroke.Thickness = 3
+Stroke.Parent = ToggleBtn
+
+-- Chức năng chạm nút để ẩn/hiện menu
+ToggleBtn.MouseButton1Click:Connect(function()
+    Library:ToggleUI()
+end)
+
+-- ================= TAB 1: TRANG CHỦ =================
+local HomeTab = Window:NewTab("Trang Chủ")
+local HomeSection = HomeTab:NewSection("Chào mừng đến với Khanh Hub")
+HomeSection:NewButton("Phiên bản V6: Kết Hợp Hoàn Chỉnh", "Tối ưu cho iPhone 64GB", function()
+    print("Khanh Hub v6 đang hoạt động!")
+end)
+
+-- ================= TAB 2: DỊCH CHUYỂN (MẠNH & CHUẨN) =================
+local TPTab = Window:NewTab("Dịch Chuyển")
+local TPSection = TPTab:NewSection("Teleport & Bring")
+local targetName = ""
+
+TPSection:NewTextBox("Nhập tên mục tiêu", "Nhập 1 phần tên là được", function(txt)
+    targetName = txt
+end)
+
+-- Nút Dịch chuyển đến (Sửa lỗi không đi bằng CFrame mới)
+TPSection:NewButton("Bay đến người chơi", "Dịch chuyển tức thời", function()
+    local Players = game:GetService("Players")
+    for _, v in pairs(Players:GetPlayers()) do
+        if v.Name:lower():find(targetName:lower()) or v.DisplayName:lower():find(targetName:lower()) then
+            if v.Character and v.Character:FindFirstChild("HumanoidRootPart") then
+                -- Bay lên cao 5 đơn vị để không bị kẹt sàn
+                game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = v.Character.HumanoidRootPart.CFrame * CFrame.new(0, 5, 0)
+            end
+            break
+        end
+    end
+end)
+
+-- Nút Kéo người chơi lại (Bring)
+TPSection:NewButton("Kéo người chơi lại", "Đưa họ đến trước mặt bạn", function()
+    local Players = game:GetService("Players")
+    for _, v in pairs(Players:GetPlayers()) do
+        if v.Name:lower():find(targetName:lower()) or v.DisplayName:lower():find(targetName:lower()) then
+            if v.Character and v.Character:FindFirstChild("HumanoidRootPart") then
+                v.Character.HumanoidRootPart.CFrame = game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, -5)
+            end
+            break
+        end
+    end
+end)
+
+-- ================= TAB 3: CÀI ĐẶT (ĐÓNG SẠCH SẼ) =================
+local SettingTab = Window:NewTab("Cài Đặt")
+local SettingSection = SettingTab:NewSection("Quản Lý Hệ Thống")
+
+-- Nút xóa sạch mọi thứ (Menu và Nút tròn)
+SettingSection:NewButton("Xóa hoàn toàn Khanh Hub", "Tắt menu và xóa nút tròn lơ lửng", function()
+    ScreenGui:Destroy() -- Xóa nút tròn
+    local CoreGui = game:GetService("CoreGui")
+    for _, v in pairs(CoreGui:GetChildren()) do
+        if v:IsA("ScreenGui") and (v.Name == "Library" or v:FindFirstChild("Main")) then
+            v:Destroy()
+        end
+    end
+    print("Đã dọn dẹp Khanh Hub!")
+end)
+
+-- Tối ưu máy 64GB
+SettingSection:NewButton("Dọn dẹp RAM (Giảm Lag)", "Giúp iPhone chạy mượt hơn", function()
+    settings().Physics.PhysicsEnvironmentalThrottle = 1
+end)
